@@ -58,13 +58,13 @@
             '';
           };
 
-          test = pkgs.writeShellApplication {
-            name = "test";
+          check = pkgs.writeShellApplication {
+            name = "check";
             runtimeInputs = with pkgs; [
               coreutils
               util-linux
             ];
-            text = builtins.readFile ./test.sh;
+            text = builtins.readFile ./check.sh;
           };
         }
       );

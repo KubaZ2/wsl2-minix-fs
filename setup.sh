@@ -74,8 +74,11 @@ then
 
     cleanup() {
         trap - EXIT INT TERM HUP
+
         echo "Cleaning up..." || true
+
         rm -rf "$kernel_dir"
+
         echo "Finished cleaning up" || true
     }
 
