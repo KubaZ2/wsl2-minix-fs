@@ -48,9 +48,9 @@ jobs:
         if: ${{ !matrix.use-nix }}
         run: ./workspace/setup.sh
 
-      - name: Test
+      - name: Check
         if: ${{ !matrix.use-nix }}
-        run: ./workspace/test.sh
+        run: ./workspace/check.sh
 
       - name: Setup Nix
         if: ${{ matrix.use-nix }}
@@ -60,6 +60,6 @@ jobs:
         if: ${{ matrix.use-nix }}
         run: sudo /nix/var/nix/profiles/default/bin/nix run --extra-experimental-features "nix-command flakes" --ignore-env -k HOME ./workspace#setup -- --no-sudo
 
-      - name: Test (Nix)
+      - name: Check (Nix)
         if: ${{ matrix.use-nix }}
-        run: sudo /nix/var/nix/profiles/default/bin/nix run --extra-experimental-features "nix-command flakes" --ignore-env ./workspace#test -- --no-sudo
+        run: sudo /nix/var/nix/profiles/default/bin/nix run --extra-experimental-features "nix-command flakes" --ignore-env ./workspace#check -- --no-sudo
