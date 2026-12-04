@@ -46,52 +46,67 @@ then
     cache_dir="$(dirname "$program")/cache"
 fi
 
-if [ "$build" != "y" ] && [ ! -e "$cache_dir/minix.ko" ]
+if [ -z "$branch" ]
 then
-    echo "File $cache_dir/minix.ko not found, assuming --build"
+    kernel_version="$(uname -r | cut -d "-" -f 1)"
+    branch="linux-msft-wsl-$kernel_version"
+    echo "Using automatically detected kernel version: $kernel_version"
+fi
+
+arch="$(uname -m)"
+case "$arch" in
+    x86_64) config_suffix="";;
+    aarch64) config_suffix="-arm64";;
+    *) echo "Unknown architecture $arch, exiting..." >&2; exit 1;;
+esac
+
+module_dir="$cache_dir/$arch/$branch"
+
+if [ "$build" != "y" ] && [ ! -f "$module_dir/minix.ko" ]
+then
+    echo "File $module_dir/minix.ko not found, assuming --build"
     build=y
 fi
 
 if [ "$build" = "y" ]
 then
-    if [ -z "$branch" ]
-    then
-        kernel_version="$(uname -r | cut -d "-" -f 1)"
-        branch="linux-msft-wsl-$kernel_version"
-        echo "Using automatically detected kernel version: $kernel_version"
-    fi
-
     kernel_dir="$cache_dir/wsl2-linux-kernel"
 
     cleanup() {
-        echo "Cleaning up..."
+        trap - EXIT INT TERM HUP
+        echo "Cleaning up..." || true
         rm -rf "$kernel_dir"
-        echo "Finished cleaning up"
+        echo "Finished cleaning up" || true
     }
 
     trap cleanup EXIT
+    for sig in INT TERM HUP
+    do
+        # shellcheck disable=SC2064
+        trap "cleanup; kill -s $sig \$\$" "$sig"
+    done
+
+    rm -rf "$kernel_dir"
 
     echo "Cloning branch $branch..."
     git clone --depth 1 --single-branch --branch "$branch" https://github.com/microsoft/wsl2-linux-kernel "$kernel_dir"
 
     echo "Building..."
 
-    arch=$(uname -m)
-    case "$arch" in
-        x86_64) config_suffix="";;
-        aarch64) config_suffix="-arm64";;
-        *) echo "Unknown architecture $arch, exiting..." >&2; exit 1;;
-    esac
-
     cp "$kernel_dir/Microsoft/config-wsl$config_suffix" "$kernel_dir/.config"
 
     (cd "$kernel_dir" && ./scripts/config -m CONFIG_MINIX_FS --refresh)
 
-    make modules_prepare -j"$(nproc)" -C "$kernel_dir"
+    nproc="$(nproc)"
 
-    make M=fs/minix KBUILD_MODPOST_WARN=1 -j"$(nproc)" -C "$kernel_dir"
+    make modules_prepare -j"$nproc" -C "$kernel_dir"
 
-    cp -f "$kernel_dir/fs/minix/minix.ko" "$cache_dir"
+    make M=fs/minix KBUILD_MODPOST_WARN=1 -j"$nproc" -C "$kernel_dir"
+
+    mkdir -p "$module_dir"
+    cp -f "$kernel_dir/fs/minix/minix.ko" "$module_dir/"
+
+    cleanup
 
     echo "Build finished"
 fi
@@ -109,6 +124,6 @@ fi
 
 echo "Loading module minix..."
 
-$sudo "$(command -v insmod)" "$cache_dir/minix.ko"
+$sudo "$(command -v insmod)" "$module_dir/minix.ko"
 
 echo "Loaded module minix"
