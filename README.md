@@ -44,20 +44,20 @@ The setup script also accepts optional arguments (for Nix, they need to be prepe
 
 After a reboot, you will need to rerun the setup script to load the Minix kernel module again. You could make it run automatically on startup if you want to.
 
-## Testing
+## Checking your configuration
 
-After the setup script finishes, you can test the Minix filesystem mounts correctly by running the test script (it cleans up after itself):
+After the setup script finishes, you can run a check to verify that everything is set up correctly. The check script will ensure that /dev/loop devices are available and that a Minix filesystem can be mounted. You can run the check script as follows:
 ### With Nix
 ```bash
-nix run github:KubaZ2/wsl2-minix-fs#test
+nix run github:KubaZ2/wsl2-minix-fs#check
 ```
 
 ### Without Nix
 ```bash
-./test.sh
+./check.sh
 ```
 
-The test script has an optional argument `--no-sudo` to avoid using sudo for commands that require root privileges.
+The check script has an optional argument `--no-sudo` to avoid using sudo for commands that require root privileges.
 
 ## Mounting a Minix filesystem
 
