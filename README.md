@@ -10,7 +10,7 @@ The setup script can be run either with [Nix](https://nixos.org/download/#nix-in
 
 Just run the following command:
 ```bash
-nix run github:KubaZ2/wsl2-minix-fs#setup
+nix run --extra-experimental-features "nix-command flakes" github:KubaZ2/wsl2-minix-fs#setup
 ```
 
 ### Without Nix
@@ -49,7 +49,7 @@ After a reboot, you will need to rerun the setup script to load the Minix kernel
 After the setup script finishes, you can run a check to verify that everything is set up correctly. The check script will ensure that /dev/loop devices are available and that a Minix filesystem can be mounted. You can run the check script as follows:
 ### With Nix
 ```bash
-nix run github:KubaZ2/wsl2-minix-fs#check
+nix run --extra-experimental-features "nix-command flakes" github:KubaZ2/wsl2-minix-fs#check
 ```
 
 ### Without Nix
