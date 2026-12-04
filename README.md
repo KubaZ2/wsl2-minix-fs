@@ -35,7 +35,7 @@ nix run --extra-experimental-features "nix-command flakes" github:KubaZ2/wsl2-mi
 On the first run, the script will automatically build and load the Minix kernel module. On subsequent runs, it will skip the build and just load the existing module by default.
 
 The setup script also accepts optional arguments (for Nix, they need to be prepended with `--`):
-- `-b`/`--build`: Build the Minix kernel module (this is assumed to be specified when module is not already built). Specify this option if you want to rebuild the module (for example, if you updated the WSL2 kernel)
+- `-b`/`--build`: Build the Minix kernel module (this is assumed to be specified when module is not already built). Specify this option if you want to rebuild the module
 - `--branch <branch>`: Specify a branch to build from (by default it is detected automatically based on your WSL2 kernel version)
 - `--no-load`: Do not load the Minix kernel module after building it
 - `--no-sudo`: Do not use sudo for commands that require root privileges
